@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Converte in PDF i documenti del progetto, senza passare dalla stampa manuale del browser.
 
-Usa Edge o Chrome in modalita' headless. La resa dei fondini e dei grafici richiede che il foglio
+Usa chrome-headless-shell di Playwright, e solo in sua assenza Edge o Chrome, in modalita' headless. La resa dei fondini e dei grafici richiede che il foglio
 di stile dichiari `print-color-adjust: exact`, altrimenti il motore di stampa scarta i colori di
 sfondo e le tabelle perdono le righe: la dichiarazione e' nei fogli di stile del progetto.
 
@@ -23,11 +23,18 @@ BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import percorsi as P  # noqa: E402
 
+# Prima scelta chrome-headless-shell di Playwright. msedge.exe e chrome.exe, a ogni avvio su un
+# profilo nuovo, provano un accesso a Windows con password vuota: ogni lancio conta come tentativo
+# fallito e sei di fila bloccano l'account per 30 minuti (diagnosi del 2026-12-02).
+# Installazione: npx playwright install chromium-headless-shell
+_shell = sorted((pathlib.Path.home() / "AppData" / "Local" / "ms-playwright").glob(
+    "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"),
+    key=lambda p: int(p.parts[-3].rsplit("-", 1)[1]))
 BROWSER = None
-for _c in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+for _c in ([str(_shell[-1])] if _shell else []) + [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"):
+           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"]:
     if os.path.exists(_c):
         BROWSER = _c
         break

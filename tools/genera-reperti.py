@@ -56,6 +56,10 @@ hr { border:0; border-top:1px solid var(--rule); margin:2em 0; }
 @page { size:A4; margin:16mm 14mm; }
 """
 
+# Il brand privato del proprietario, dal 2026-12-02: vedi tools/brand_privato.py.
+import brand_privato  # noqa: E402
+CSS += brand_privato.BASE
+
 
 def leggi_reperti():
     """Righe del catalogo con ruolo reperto, in ordine di nome."""
