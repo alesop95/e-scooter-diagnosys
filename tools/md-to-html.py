@@ -72,6 +72,12 @@ sup a { text-decoration:none; color:var(--accent); font-weight:600; }
 }
 """
 
+# Il brand privato del proprietario, dal 2026-12-02: vedi tools/brand_privato.py.
+import sys  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import brand_privato  # noqa: E402
+CSS += brand_privato.BASE
+
 
 def inline(s, codes):
     s = html.escape(s, quote=False)

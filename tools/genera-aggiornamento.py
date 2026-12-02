@@ -73,6 +73,10 @@ circle.bad { fill: none; stroke: #c0392b; stroke-width: 2.5; }
 .ev.lieve { fill: var(--mute); opacity: .55; }
 """
 
+# Il brand privato del proprietario, dal 2026-12-02: vedi tools/brand_privato.py.
+import brand_privato  # noqa: E402
+CSS_AGGIUNTIVO += brand_privato.GRAFICI
+
 
 def main():
     if not FRAMMENTI.exists():
