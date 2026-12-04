@@ -79,6 +79,14 @@ CSS_AGGIUNTIVO += brand_privato.GRAFICI
 
 
 def main():
+    # Dal 2026-12-04 lo stesso compositore serve anche alle finestre successive:
+    #   python tools/genera-aggiornamento.py --md AGGIORNAMENTO-2026-12.md --frammenti frammenti-finestra5.json
+    global MD, HTML, FRAMMENTI
+    if "--md" in sys.argv:
+        MD = P.CONSEGNA / sys.argv[sys.argv.index("--md") + 1]
+        HTML = MD.with_suffix(".html")
+    if "--frammenti" in sys.argv:
+        FRAMMENTI = P.LAVORAZIONE / sys.argv[sys.argv.index("--frammenti") + 1]
     if not FRAMMENTI.exists():
         sys.exit("manca %s: eseguire prima tools/genera-grafici.py" % FRAMMENTI.name)
     frammenti = json.loads(FRAMMENTI.read_text(encoding="utf-8"))
@@ -103,7 +111,12 @@ def main():
     h = re.sub(r"<p>\s*\[\[([a-z0-9_]+)\]\]\s*</p>", innesta, h)
     h = re.sub(r"\[\[([a-z0-9_]+)\]\]", innesta, h)   # eventuali segnaposto in altre posizioni
 
-    h = h.replace("</style>", CSS_AGGIUNTIVO + "\n</style>", 1)
+    css = CSS_AGGIUNTIVO
+    # --compatto, dal 2026-12-04: le sezioni non ripartono a pagina nuova, per un documento breve
+    # da mandare per posta elettronica.
+    if "--compatto" in sys.argv:
+        css += "\n@media print { h2 { break-before: auto !important; } }\n"
+    h = h.replace("</style>", css + "\n</style>", 1)
     HTML.write_text(h, encoding="utf-8")
 
     print("segnaposto innestati: %d (%s)" % (len(usati), ", ".join(usati)))

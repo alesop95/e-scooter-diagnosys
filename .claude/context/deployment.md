@@ -1,16 +1,16 @@
 ---
-generated-from-commit: nessuno
+generated-from-commit: ca00df9
 generated-from-branch: main
 generated-date: 2026-10-14
 covers-paths:
   - caso/consegna/**
   - tools/genera-pdf.py
-last-verified-commit: nessuno
+last-verified-commit: ca00df9
 ---
 
 # Rilascio
 
-Non esiste un ambiente di esercizio. Il "rilascio" è la produzione dei PDF in `caso/consegna/` con `python tools/aggiorna.py` e il loro invio per posta al centro assistenza, annotato nel file di ripresa con la data.
+Non esiste un ambiente di esercizio. Il "rilascio" è la produzione dei PDF e del foglio `DATI-COMPLETI.xlsx` in `caso/consegna/` con `python tools/aggiorna.py` e il loro invio per posta al centro assistenza, annotato nel file di ripresa con la data. Il foglio è generato: le modifiche fatte a mano si perdono alla corsa successiva, ed è scritto nel suo foglio Leggimi.
 
 ## Modello di separazione
 

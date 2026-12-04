@@ -1,11 +1,11 @@
 ---
-generated-from-commit: nessuno
+generated-from-commit: ca00df9
 generated-from-branch: main
 generated-date: 2026-10-14
 covers-paths:
   - tools/aggiorna.py
   - tools/leggi-schermate.py
-last-verified-commit: nessuno
+last-verified-commit: ca00df9
 ---
 
 # Verifiche

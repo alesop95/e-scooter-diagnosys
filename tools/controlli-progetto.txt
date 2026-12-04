@@ -1,0 +1,3 @@
+# Controlli propri del progetto, uno per riga: strumento in tools/ seguito dagli argomenti.
+guardia-pubblicazione.py --autotest
+guardia-pubblicazione.py

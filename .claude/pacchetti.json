@@ -11,6 +11,340 @@
           54
         ]
       }
+    },
+    "anti-slop": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "già in uso: strumenti presenti nel progetto prima del registro, registrati alla prima tornata del gate su conferma del proprietario",
+      "file": [
+        {
+          "origine": ".claude/templates/anti-slop/tools/lint-prosa.py",
+          "destinazione": "tools/lint-prosa.py"
+        }
+      ]
+    },
+    "craft-apps": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "già in uso: strumenti presenti nel progetto prima del registro, registrati alla prima tornata del gate su conferma del proprietario; istanza come skill .claude/skills/craft-apps e stili letti dal modello in .claude/templates/craft-apps/stili"
+    },
+    "fix-typography": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "già in uso: strumenti presenti nel progetto prima del registro, registrati alla prima tornata del gate su conferma del proprietario",
+      "file": [
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-accents.py",
+          "destinazione": "tools/fix-accents.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-dashes.py",
+          "destinazione": "tools/fix-dashes.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-missing-accents.py",
+          "destinazione": "tools/fix-missing-accents.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/test-tipografia.py",
+          "destinazione": "tools/test-tipografia.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/accents-exclude.txt",
+          "destinazione": "tools/accents-exclude.txt"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/dashes-exclude.txt",
+          "destinazione": "tools/dashes-exclude.txt"
+        }
+      ]
+    },
+    "md-unwrap": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "già in uso: strumenti presenti nel progetto prima del registro, registrati alla prima tornata del gate su conferma del proprietario",
+      "file": [
+        {
+          "origine": ".claude/templates/md-unwrap/tools/md-unwrap.py",
+          "destinazione": "tools/md-unwrap.py"
+        }
+      ]
+    },
+    "guardia-pubblicazione": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "repository pubblico con fascicolo riservato in caso/ e _notes/; configurato in .guardia-pubblicazione.json e agganciato a chiudi via tools/controlli-progetto.txt",
+      "file": [
+        {
+          "origine": ".claude/templates/guardia-pubblicazione/tools/guardia-pubblicazione.py",
+          "destinazione": "tools/guardia-pubblicazione.py"
+        }
+      ]
+    },
+    "timeline-progetto": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "cronologia del caso da mostrare a chi non c'era; uscita docs/TIMELINE.html",
+      "file": [
+        {
+          "origine": ".claude/templates/timeline-progetto/tools/costruisci-timeline.py",
+          "destinazione": "tools/costruisci-timeline.py"
+        }
+      ]
+    },
+    "comandi-ragionamento": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "tutti e sedici i comandi, nessun costo di contesto",
+      "file": [
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/artefatto/SKILL.md",
+          "destinazione": ".claude/skills/artefatto/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/assumptions/SKILL.md",
+          "destinazione": ".claude/skills/assumptions/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/brief/SKILL.md",
+          "destinazione": ".claude/skills/brief/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/devil/SKILL.md",
+          "destinazione": ".claude/skills/devil/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/ghost/SKILL.md",
+          "destinazione": ".claude/skills/ghost/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/godmode/SKILL.md",
+          "destinazione": ".claude/skills/godmode/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/lockin/SKILL.md",
+          "destinazione": ".claude/skills/lockin/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/matrix/SKILL.md",
+          "destinazione": ".claude/skills/matrix/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/ooda/SKILL.md",
+          "destinazione": ".claude/skills/ooda/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/premortem/SKILL.md",
+          "destinazione": ".claude/skills/premortem/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/redteam/SKILL.md",
+          "destinazione": ".claude/skills/redteam/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/roast/SKILL.md",
+          "destinazione": ".claude/skills/roast/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/secondorder/SKILL.md",
+          "destinazione": ".claude/skills/secondorder/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/silent/SKILL.md",
+          "destinazione": ".claude/skills/silent/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/steal/SKILL.md",
+          "destinazione": ".claude/skills/steal/SKILL.md"
+        },
+        {
+          "origine": ".claude/templates/comandi-ragionamento/skills/steelman/SKILL.md",
+          "destinazione": ".claude/skills/steelman/SKILL.md"
+        }
+      ]
+    },
+    "scientific-skills": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "statistica che renda evidente il difetto: installate soltanto statistical-analysis e statsmodels di K-Dense a v2.72.0 con gh skill install --pin, dopo lettura e controllo degli script; la clausola che chiede di citare la raccolta nei documenti non si applica ai documenti del caso",
+      "file": [
+        {
+          "origine": ".claude/templates/scientific-skills/tools/mappa-skill-scientifiche.py",
+          "destinazione": "tools/mappa-skill-scientifiche.py"
+        },
+        {
+          "origine": ".claude/templates/scientific-skills/MAPPA-SKILL-SCIENTIFICHE.md",
+          "destinazione": "docs/MAPPA-SKILL-SCIENTIFICHE.md"
+        }
+      ]
+    },
+    "doc-ingest": {
+      "stato": "adottato",
+      "data": "2026-12-04",
+      "motivo": "già in uso: strumento presente prima del registro, registrato su conferma del proprietario",
+      "file": [
+        {
+          "origine": ".claude/templates/doc-ingest/doc-ingest.py",
+          "destinazione": "tools/doc-ingest.py"
+        },
+        {
+          "origine": ".claude/templates/doc-ingest/esclusi-personali.esempio.txt",
+          "destinazione": "tools/esclusi-personali.esempio.txt"
+        }
+      ]
+    },
+    "memoria-di-progetto": {
+      "stato": "rifiutato",
+      "data": "2026-12-04",
+      "motivo": "terreno già coperto: work-log, registro delle decisioni e regola chat-non-e-memoria del sistema di base"
+    },
+    "roadmap": {
+      "stato": "rifiutato",
+      "data": "2026-12-04",
+      "motivo": "terreno già coperto: .claude/context/roadmap.md"
+    },
+    "humanizer": {
+      "stato": "rifiutato",
+      "data": "2026-12-04",
+      "motivo": "duplicherebbe anti-slop"
+    },
+    "readme-sync": {
+      "stato": "rimandato",
+      "data": "2026-12-04",
+      "motivo": "README di 41 righe; da riconsiderare con il README di portfolio (ADR-007)"
+    },
+    "verifica-link": {
+      "stato": "rimandato",
+      "data": "2026-12-04",
+      "motivo": "nessun registro delle fonti con collegamenti"
+    },
+    "veeam-linux": {
+      "stato": "rimandato",
+      "data": "2026-12-04",
+      "motivo": "nessuna macchina da ricostruire; i media restano solo su E: per scelta del proprietario (ADR-010), con il rischio della copia unica dichiarato"
+    },
+    "vps-baseline": {
+      "stato": "rimandato",
+      "data": "2026-12-04",
+      "motivo": "nessuna macchina noleggiata"
+    },
+    "ccusage": {
+      "stato": "rimandato",
+      "data": "2026-12-04",
+      "motivo": "nessun ottimizzatore da installare, quindi nessuna misura di partenza da fare ora"
     }
-  }
+  },
+  "tornate": [
+    {
+      "data": "2026-12-04",
+      "catalogo": [
+        "academic-researcher",
+        "academix",
+        "agent-catalog",
+        "agenti-terminale",
+        "alignment",
+        "anatomy",
+        "andrej-karpathy-skills",
+        "anki-mcp",
+        "anonymization",
+        "anti-slop",
+        "arxiv-cli",
+        "automation-starter",
+        "blender-skills",
+        "book-bib-extract",
+        "book-to-skill",
+        "caveman",
+        "ccusage",
+        "claude-code-handoff",
+        "claude-code-router",
+        "claude-mem",
+        "code-context",
+        "code-simplifier",
+        "codebase-learning",
+        "codebase-memory-mcp",
+        "comandi-ragionamento",
+        "community-sources",
+        "context-mode",
+        "context7",
+        "craft-apps",
+        "cyber-lab",
+        "deepwiki-mcp",
+        "deepwiki-skill",
+        "dev-skills",
+        "diagram-design",
+        "diagrams",
+        "discord-mcp",
+        "doc-ingest",
+        "documentazione-didattica",
+        "docx-to-docs",
+        "drawio-skill",
+        "feynman",
+        "figma-mcp",
+        "fix-typography",
+        "gancio-globale",
+        "github-mcp",
+        "graphify",
+        "grc-skills",
+        "grobid",
+        "guardia-pubblicazione",
+        "hallmark",
+        "headroom",
+        "hermes-agent",
+        "hooks-starter",
+        "humanizer",
+        "impeccable",
+        "instradamento-modelli",
+        "knowledge-mcp",
+        "knowledge-wiki",
+        "latex",
+        "lavoro-a-lotti",
+        "learning-agent",
+        "linear-mcp",
+        "llm-local",
+        "matt-pocock-skills",
+        "md-unwrap",
+        "memoria-di-progetto",
+        "micro-passi",
+        "mods-claude-code",
+        "multiclaude",
+        "nimbalyst",
+        "notebooklm-bridge",
+        "openalex",
+        "operations-log",
+        "paperqa2",
+        "pipeline-app",
+        "playwright-mcp",
+        "ponytail",
+        "psmux",
+        "rea",
+        "readme-sync",
+        "refchecker-mcp",
+        "repomix",
+        "roadmap",
+        "rtk",
+        "scientific-skills",
+        "security-audit",
+        "semantic-scholar-mcp",
+        "sentry-mcp",
+        "serena",
+        "stack-profiles",
+        "stratega-impresa",
+        "subagent-template",
+        "superpowers",
+        "taste-skill",
+        "timeline-progetto",
+        "tmux-claude-hatch",
+        "vault-di-progetto",
+        "veeam-linux",
+        "vercel-mcp",
+        "verifica-link",
+        "voicestudio",
+        "voicestudio-mcp",
+        "voltagent-subagents",
+        "vps-baseline",
+        "wshobson-agents",
+        "zotero-mcp"
+      ]
+    }
+  ]
 }

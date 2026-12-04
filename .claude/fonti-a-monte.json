@@ -1,0 +1,37 @@
+{
+  "fonti": [
+    {
+      "id": "github:K-Dense-AI/scientific-agent-skills",
+      "pacchetto": "skills/statistical-analysis",
+      "scheda": ".claude/skills/statistical-analysis/SKILL.md",
+      "ruolo": "skill-e-agenti",
+      "motivo": "citato nel materiale del progetto, in .claude/skills/statistical-analysis/SKILL.md; la citazione non prova l'installazione",
+      "controllo": "release",
+      "verificato": "v2.72.0",
+      "licenza": "MIT",
+      "data": "2026-12-04"
+    },
+    {
+      "id": "github:statsmodels/statsmodels",
+      "pacchetto": "skills/statsmodels",
+      "scheda": ".claude/skills/statsmodels/references/review.md",
+      "ruolo": "skill-e-agenti",
+      "motivo": "citato nel materiale del progetto, in .claude/skills/statsmodels/references/review.md; la citazione non prova l'installazione",
+      "controllo": "release",
+      "verificato": "v0.15.0",
+      "licenza": "BSD-3-Clause",
+      "data": "2026-12-04"
+    },
+    {
+      "id": "pypi:statsmodels",
+      "pacchetto": "skills/statsmodels",
+      "scheda": ".claude/skills/statsmodels/SKILL.md",
+      "ruolo": "skill-e-agenti",
+      "motivo": "citato nel materiale del progetto, in .claude/skills/statsmodels/SKILL.md; la citazione non prova l'installazione",
+      "controllo": "versione",
+      "verificato": "0.15.0",
+      "data": "2026-12-04"
+    }
+  ],
+  "falsi": []
+}

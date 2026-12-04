@@ -46,7 +46,8 @@ GAP_SESSIONE = 180      # secondi fra due catture perche' appartengano alla stes
 # Finestre di osservazione, come in README.md. Il 16/08/2025 e' giorno di confine fra la prima e
 # la seconda: senza l'ora di passaggio documentata, quel giorno resta assegnato a entrambe.
 FINESTRE = [("1", "2025-07-24", "2025-08-16"), ("2", "2025-08-16", "2025-09-11"),
-            ("3", "2026-07-30", "2026-08-03"), ("4", "2026-08-13", "2026-08-25")]
+            ("3", "2026-07-30", "2026-08-03"), ("4", "2026-08-13", "2026-08-25"),
+            ("5", "2026-08-26", "2026-11-25")]
 
 # Risoluzioni di cattura schermo dei due telefoni, e modelli EXIF delle loro fotocamere.
 SCHERMO = {(1440, 3120): "S25U", (3120, 1440): "S25U", (1080, 2400): "S20FE", (2400, 1080): "S20FE"}

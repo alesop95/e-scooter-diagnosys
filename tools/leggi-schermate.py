@@ -579,7 +579,9 @@ def main():
     letture = leggi(righe, cache)
     salva_cache(cache)
 
-    if args.file:
+    # Con --file e senza --nome si stampano soltanto le letture. Con --nome si scrive anche la bozza:
+    # e' il caso di `aggiorna.py ingest`, che fino al 2026-12-04 annunciava una bozza mai scritta.
+    if args.file and not args.nome:
         for r, L in letture:
             print("%s  %-19s %s" % (r["nome_originale"], L.tipo,
                                     json.dumps(L.valori, ensure_ascii=False)))

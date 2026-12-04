@@ -18,3 +18,4 @@ CLAUDE.local.md
 
 __pycache__/
 *.tmp
+.tmp-skills/

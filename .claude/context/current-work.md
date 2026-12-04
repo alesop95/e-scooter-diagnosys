@@ -1,5 +1,5 @@
 ---
-generated-from-commit: nessuno
+generated-from-commit: ca00df9
 generated-from-branch: main
 generated-date: 2026-10-14
 covers-paths:
@@ -7,7 +7,7 @@ covers-paths:
   - tools/leggi-schermate.py
   - tools/aggiorna.py
   - caso/data/**
-last-verified-commit: nessuno
+last-verified-commit: ca00df9
 stato: in corso
 ---
 
@@ -19,10 +19,10 @@ stato: in corso
 
 Cosa fa: il proprietario manda immagini nuove; si mettono in `caso/media/_arrivo/`, si assorbono con `python tools/aggiorna.py ingest`, il lettore locale ne fa la bozza e il foglio dei ritagli dubbi, e le letture si trascrivono in `caso/data/` dopo averle verificate.
 
-Stato: il lettore è scritto e collaudato sulla finestra 4; il flusso `ingest` è provato sul caso del file già presente. Manca la prima prova su immagini davvero nuove.
+Stato al 2026-12-04: il lotto agosto-novembre 2026 è assorbito (988 file, 57 giorni, campagna «Agosto - Novembre 2026») e letto in bozza (213 sessioni, 56 campi dubbi in `caso/lavorazione/bozze/ago-nov-2026-*`). Fatti lo stesso giorno: campi dubbi verificati, trascrizione in `caso/data/finestra5-letture.jsonl`, statistica con `tools/statistica-finestra5.py`, documento `caso/consegna/AGGIORNAMENTO-2026-12.pdf` (ADR-010), riscritto per un lettore meccanico; quadro completo `caso/consegna/STORIA-COMPLETA.pdf`, riscritto per intero dopo la correzione del proprietario (23 pagine, ADR-012), e foglio `caso/consegna/DATI-COMPLETI.xlsx` da `tools/genera-excel.py` (ADR-011). Chiusi lo stesso giorno: finestra 5 in `FINESTRE` e nel catalogo, statistica, documenti e foglio rigenerati da `tools/aggiorna.py`. Resta: l'invio al centro assistenza, a cura del proprietario. Lo scooter dal 2026-11-25 è presso il centro assistenza: il lotto è completo fino alla consegna.
 
 Definition of done: immagini nuove in `caso/media/` con catalogo aggiornato; letture trascritte in una finestra di `caso/data/` (se il periodo è nuovo, finestra aggiunta a `FINESTRE` in `tools/catalogo.py` e decisione su come parametrizzare `tools/genera-grafici.py`, che legge la finestra 4 per nome); documenti aggiornati con un addendum se riguardano materiale già consegnato; `python tools/aggiorna.py` con otto controlli verdi.
 
-Domande aperte: a quale periodo appartengono le immagini nuove; se vanno in un documento nuovo o in un addendum.
+Domande aperte: nessuna per la finestra 5. Una finestra 6 chiederebbe un proprio generatore di statistica e grafici, come la 4 e la 5.
 
 Limiti d'ambiente: `caso/media/` è fuori da git ed è l'unica copia degli originali.
