@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Converte in PDF i documenti del progetto, senza passare dalla stampa manuale del browser.
 
-Usa chrome-headless-shell di Playwright, e solo in sua assenza Edge o Chrome, in modalita' headless. La resa dei fondini e dei grafici richiede che il foglio
+Usa chrome-headless-shell di Playwright; Edge o Chrome solo con --browser-di-sistema, dichiarato. La resa dei fondini e dei grafici richiede che il foglio
 di stile dichiari `print-color-adjust: exact`, altrimenti il motore di stampa scarta i colori di
 sfondo e le tabelle perdono le righe: la dichiarazione e' nei fogli di stile del progetto.
 
@@ -30,14 +30,17 @@ import percorsi as P  # noqa: E402
 _shell = sorted((pathlib.Path.home() / "AppData" / "Local" / "ms-playwright").glob(
     "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"),
     key=lambda p: int(p.parts[-3].rsplit("-", 1)[1]))
-BROWSER = None
-for _c in ([str(_shell[-1])] if _shell else []) + [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+SISTEMA = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"]:
-    if os.path.exists(_c):
-        BROWSER = _c
-        break
+           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"]
+# Dal 2026-12-04 il ripiego sul browser di sistema non e' piu' silenzioso, come chiede la regola
+# browser-senza-finestra: senza chrome-headless-shell lo script si ferma, e Edge o Chrome si usano
+# solo con --browser-di-sistema, dopo un avviso sul rischio di blocco dell'account.
+RIPIEGO = "--browser-di-sistema" in sys.argv
+BROWSER = str(_shell[-1]) if _shell else None
+if not BROWSER and RIPIEGO:
+    BROWSER = next((c for c in SISTEMA if os.path.exists(c)), None)
 
 
 def in_pdf(html: pathlib.Path) -> pathlib.Path:
@@ -62,6 +65,7 @@ def in_pdf(html: pathlib.Path) -> pathlib.Path:
 
 
 def bersagli(argv):
+    argv = [a for a in argv if not a.startswith("--")]
     if len(argv) > 1:
         q = BASE / argv[1] if (BASE / argv[1]).exists() else P.CASO / argv[1]
         return [q] if q.is_file() else sorted(q.glob("*.html"))
@@ -73,7 +77,14 @@ def bersagli(argv):
 
 def main():
     if not BROWSER:
-        sys.exit("nessun browser trovato: serve Edge o Chrome")
+        sys.exit("chrome-headless-shell non trovato. Installarlo con:\n"
+                 "    npx playwright install chromium-headless-shell\n"
+                 "In alternativa si puo' rilanciare con --browser-di-sistema, che usa Edge o Chrome:\n"
+                 "ogni loro avvio prova un accesso a Windows con password vuota, e sei avvii di fila\n"
+                 "bloccano l'account per 30 minuti.")
+    if RIPIEGO and "headless-shell" not in BROWSER:
+        print("ATTENZIONE: stampa con il browser di sistema, su richiesta. Rischio di blocco dell'account\n"
+              "dopo sei avvii in trenta minuti: chrome-headless-shell non e' installato.\n")
     print("motore di stampa: %s\n" % os.path.basename(BROWSER))
     for h in bersagli(sys.argv):
         p = in_pdf(h)

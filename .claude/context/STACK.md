@@ -1,19 +1,19 @@
 ---
-generated-from-commit: nessuno
+generated-from-commit: ca00df9
 generated-from-branch: main
 generated-date: 2026-10-14
 covers-paths:
   - tools/**
   - caso/data/**
   - caso/media/CATALOGO.csv
-last-verified-commit: nessuno
+last-verified-commit: ca00df9
 ---
 
 # Stack e flussi
 
-Python 3.13 su Windows, senza dipendenze di rete. Librerie: Pillow e numpy per le immagini, `rapidocr_onnxruntime` per l'OCR locale, Edge o Chrome in modalità headless per la stampa in PDF (`tools/genera-pdf.py`, profilo in `caso/lavorazione/.profilo-stampa`).
+Python 3.13 su Windows, senza dipendenze di rete. Librerie: Pillow e numpy per le immagini, `rapidocr_onnxruntime` per l'OCR locale, openpyxl per il foglio di calcolo, `chrome-headless-shell` di Playwright per la stampa in PDF (`tools/genera-pdf.py`, profilo in `caso/lavorazione/.profilo-stampa`; Edge o Chrome solo con `--browser-di-sistema`, dichiarato). GridCraft, della suite Craft, calcola e verifica le formule del foglio quando è installato. La statistica usa la sola libreria standard.
 
-Il flusso è in due comandi di `tools/aggiorna.py`. `ingest` assorbe in `caso/media/` i file di `caso/media/_arrivo/` o di una cartella data, salta per hash quelli già presenti, aggiorna il catalogo con `tools/catalogo.py` (sessioni di cattura con scarto di 180 s, finestre da `FINESTRE`) e lancia `tools/leggi-schermate.py` sulle schermate nuove del S25 Ultra. Il comando senza argomenti rigenera in ordine `genera-grafici.py` (frammenti da `caso/data/finestra4-*`), `genera-aggiornamento.py`, `genera-reperti.py` (reperti letti dal catalogo, ruolo `reperto`), `genera-appendici.py`, `md-to-html.py` per ogni `.md` di `caso/consegna/` e `caso/fascicolo/`, `genera-pdf.py`, e chiude con otto controlli.
+Il flusso è in due comandi di `tools/aggiorna.py`. `ingest` assorbe in `caso/media/` i file di `caso/media/_arrivo/` o di una cartella data, salta per hash quelli già presenti, aggiorna il catalogo con `tools/catalogo.py` (sessioni di cattura con scarto di 180 s, finestre da `FINESTRE`) e lancia `tools/leggi-schermate.py` sulle schermate nuove del S25 Ultra. Il comando senza argomenti rigenera in ordine `genera-grafici.py` (frammenti da `caso/data/finestra4-*`), `genera-aggiornamento.py` per la finestra 4, `statistica-finestra5.py` e lo stesso compositore per `AGGIORNAMENTO-2026-12` e `STORIA-COMPLETA`, `genera-excel.py`, `genera-reperti.py` (reperti letti dal catalogo, ruolo `reperto`), `genera-appendici.py`, `md-to-html.py` per gli altri `.md` di `caso/consegna/` e `caso/fascicolo/` (i documenti composti con i grafici sono elencati in `COMPOSTI` e saltati), `genera-pdf.py`, e chiude con otto controlli.
 
 Ruolo dei file principali:
 
@@ -23,6 +23,10 @@ tools/leggi-schermate.py   OCR locale delle schermate 1440x3120: bozza in caso/l
 tools/unifica-media.py     unificazione una tantum dell'ottobre 2026 e svuotamento di J:, con il rapporto di provenienza
 tools/aggiorna.py          orchestratore: ingest, rigenerazione, controlli
 tools/genera-grafici.py    frammenti grafici e tabellari della finestra 4 (legge i file finestra4 per nome)
+tools/statistica-finestra5.py  soste, perdite di lettura e grafici della finestra 5, in caso/data/ e caso/lavorazione/
+tools/genera-aggiornamento.py  compositore: Markdown, frammenti grafici e stile; --md, --frammenti, --compatto
+tools/genera-excel.py      caso/consegna/DATI-COMPLETI.xlsx con tutte le letture, formule e grafici nativi
+tools/privato.py           dati identificativi letti da _notes/dati-privati.json, mai scritti negli script
 caso/data/finestraN-*      rilevazioni trascritte, una finestra per periodo di osservazione
 ```
 

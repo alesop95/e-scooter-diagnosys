@@ -45,7 +45,15 @@ PY = sys.executable
 # cioe' l'aggiornamento della finestra 4, dove i tragitti sono espressi con codici Lnn proprio per
 # non esporre indirizzi. Non riguarda il report ne' la richiesta di diagnosi, che sono documenti
 # nominativi per costruzione e citano intestatario, targa e sede del centro assistenza.
+# Solo il documento che ha adottato i codici L01-L0n. Dal 2026-12-04, per scelta del proprietario,
+# i documenti nuovi e il foglio di calcolo portano i luoghi reali dei tragitti.
 A_LUOGHI_CODIFICATI = ["AGGIORNAMENTO-2026-08.md"]
+
+# Documenti composti da genera-aggiornamento.py con i frammenti grafici: la conversione semplice
+# di md-to-html.py li riscriverebbe senza grafici, quindi si saltano nel giro generale.
+COMPOSTI = {"AGGIORNAMENTO-2026-08": None,
+            "AGGIORNAMENTO-2026-12": ["--md", "AGGIORNAMENTO-2026-12.md", "--frammenti", "frammenti-finestra5.json", "--compatto"],
+            "STORIA-COMPLETA": ["--md", "STORIA-COMPLETA.md", "--frammenti", "frammenti-finestra5.json"]}
 # I termini vietati sono dati reali e stanno nel layer privato, letti da tools/privato.py.
 import privato  # noqa: E402
 VIETATI = privato.elenco("luoghi_vietati")
@@ -176,12 +184,20 @@ def ingest(cartella=None, sposta=False):
 def build():
     n = finestra_corrente()
     print("Rigenerazione completa, finestra %d\n" % n)
-    if n != 4:
-        print("  ATTENZIONE: tools/genera-grafici.py legge i file finestra4-*.")
-        print("  Per la finestra %d va parametrizzato prima di procedere.\n" % n)
+    # Ogni finestra ha il proprio generatore: genera-grafici.py resta quello della finestra 4,
+    # statistica-finestra5.py quello della 5. Una finestra 6 ne chiede uno nuovo.
+    if n > 5:
+        print("  ATTENZIONE: la finestra %d non ha ancora un generatore di statistica e grafici.\n" % n)
 
     passo("frammenti grafici e tabellari", [str(BASE / "tools" / "genera-grafici.py")])
-    passo("documento della finestra", [str(BASE / "tools" / "genera-aggiornamento.py")])
+    passo("documento della finestra 4", [str(BASE / "tools" / "genera-aggiornamento.py")])
+    if eseguibile("statistica-finestra5.py"):
+        passo("statistica e grafici della finestra 5", [str(BASE / "tools" / "statistica-finestra5.py")])
+        for nome, argv in COMPOSTI.items():
+            if argv and (P.CONSEGNA / (nome + ".md")).exists():
+                passo("documento %s" % nome, [str(BASE / "tools" / "genera-aggiornamento.py")] + argv)
+    if eseguibile("genera-excel.py"):
+        passo("foglio di calcolo di tutti i periodi", [str(BASE / "tools" / "genera-excel.py")])
     if eseguibile("genera-reperti.py"):
         passo("galleria dei reperti", [str(BASE / "tools" / "genera-reperti.py")])
     if eseguibile("genera-appendici.py"):
@@ -190,7 +206,7 @@ def build():
     md2html = str(BASE / "tools" / "md-to-html.py")
     for d in (P.CONSEGNA, P.FASCICOLO):
         for m in sorted(d.glob("*.md")):
-            if m.stem == "AGGIORNAMENTO-2026-08":
+            if m.stem in COMPOSTI:
                 continue        # gia' composto, con i frammenti innestati
             passo("pagina %s" % m.name, [md2html, str(m), "--out", str(m.with_suffix(".html"))])
 
@@ -264,7 +280,7 @@ def verifica():
             continue
         t = io.open(f, encoding="utf-8").read()
         corpo = re.sub(r"^\|.*$", "", t, flags=re.M)          # le tabelle sono esenti
-        if "—" in t:
+        if "\u2014" in t:
             fuori.append("trattino lungo in " + os.path.basename(f))
         if re.findall(r"\*\*[^*]+\*\*", corpo):
             fuori.append("grassetto nella prosa di " + os.path.basename(f))

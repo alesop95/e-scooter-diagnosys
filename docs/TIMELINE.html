@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-scooter-diagnosys &mdash; linea temporale</title>
+<style>
+:root{--fg:#1A1D21;--bg:#FBFBFD;--muted:#6B7280;--line:#E5E7EB;--card:#FFFFFF}
+@media(prefers-color-scheme:dark){:root{--fg:#E8EAED;--bg:#15171A;--muted:#9AA3AE;--line:#2A2E34;--card:#1C1F24}}
+*{box-sizing:border-box}body{margin:0;padding:2rem 1rem;background:var(--bg);color:var(--fg);font:15px/1.65 -apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-family:Georgia,serif;font-size:1.6rem;margin:0 0 .3rem}
+.sub{color:var(--muted);font-size:13px;margin:0 0 2rem;max-width:62ch}
+.legenda{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:2rem}
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-size:11px;padding:.15rem .5rem;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.pallino{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.step{position:relative;padding:0 0 1.6rem 1.6rem;border-left:2px solid var(--line)}
+.step:last-child{border-left-color:transparent}
+.dot{position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg)}
+.data{font:11px/1 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.06em}
+.tit{font-weight:600;margin:.25rem 0 .4rem}
+.why{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:13.5px}
+.why b{font-weight:600}
+.manca{border-style:dashed;color:var(--muted)}
+.meta{font:11px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);margin-top:.4rem;word-break:break-word}
+.nota{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style></head><body><div class="wrap">
+<h1>e-scooter-diagnosys</h1>
+<p class="sub">Linea temporale del progetto, un microstep per voce, con la ragione tecnologica adottata per quel passo. Documento generato dal work-log e dal registro delle decisioni: non si scrive a mano e non si corregge a mano, si rigenera. Vive nel repository del progetto e da nessun'altra parte.</p>
+<div class="legenda">
+<span class="tag"><span class="pallino" style="background:#868E96"></span>altro (9)</span>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-08-27 &middot; altro</div>
+<div class="tit">Integrazione sulla lacuna</div>
+<div class="why manca"><b>Ragione non dichiarata.</b> Il fatto è registrato, il perché no: si dichiara con un campo <code>Ratio:</code> nella voce del work-log, oppure citando la decisione che lo motiva.</div>
+<div class="meta">commit: nessuno.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-08-28 &middot; altro</div>
+<div class="tit">Lacuna esaminata, campagne esaurite</div>
+<div class="why manca"><b>Ragione non dichiarata.</b> Il fatto è registrato, il perché no: si dichiara con un campo <code>Ratio:</code> nella voce del work-log, oppure citando la decisione che lo motiva.</div>
+<div class="meta">commit: nessuno.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-10-14 &middot; altro</div>
+<div class="tit">Allineamento al template e git</div>
+<div class="why manca"><b>Ragione non dichiarata.</b> Il fatto è registrato, il perché no: si dichiara con un campo <code>Ratio:</code> nella voce del work-log, oppure citando la decisione che lo motiva.</div>
+<div class="meta">motivo: ripresa con `/riprendi`. Git inizializzato su `main` con identità locale alesop95 e remoto privato da creare su GitHub. &middot; file: `.claude/` (PROJECT-SYSTEM, regole, norme, skill, templates, memoria, schede), `CLAUDE.md`, `.gitignore`, `tools/verifica-ripresa.py`, `tools/chiudi-sessione.ps1`, `tools/misura-istruzioni.py`; il file di ripresa è passato da `RESUME_PROMPT.md` a `_notes/RESUME_PROMPT.md`. &middot; commit: nessuno,</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-10-14 &middot; altro</div>
+<div class="tit">Repository pubblico e anonimizzazione</div>
+<div class="why"><b>Perché così:</b> nessun dato del caso nel perimetro pubblico, e il fascicolo legale non va mai esposto alla controparte. <span class="meta">fonte: ADR-007</span></div>
+<div class="meta">motivo: il repository è pubblico (ADR-007). &middot; file: `.gitignore` (materiale del caso escluso), `tools/privato.py` nuovo, `tools/Test-Anonymization.py` e `.claude/rules/anonymization.md` dal template, `tools/genera-grafici.py`, `genera-reperti.py`, `genera-modulo.py`, `genera-appendici.py`, `build-serie-2025.py`, `build-serie-2026-agosto.py`, `aggiorna.py`, `unifica-media.py` (valori reali spostati nel layer privato), `CLAUDE.md`, `README.md`. &middot; commit: nessuno.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-10-14 &middot; altro</div>
+<div class="tit">Riordino sotto caso/, README pubblico</div>
+<div class="why"><b>Perché così:</b> un confine pubblico/privato leggibile a colpo d'occhio, e le foto nuove si collocano da sole per data. <span class="meta">fonte: ADR-008</span></div>
+<div class="meta">file: tutto il materiale del caso spostato sotto `caso/` (ADR-008), `tools/percorsi.py` nuovo, percorsi aggiornati in tutti gli script, `README.md` riscritto per il pubblico, vecchia mappa in `caso/LEGGIMI.md`. &middot; commit: nessuno.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-10-14 &middot; altro</div>
+<div class="tit">Unificazione dei media, J: svuotato, lettore delle schermate</div>
+<div class="why manca"><b>Ragione non dichiarata.</b> Il fatto è registrato, il perché no: si dichiara con un campo <code>Ratio:</code> nella voce del work-log, oppure citando la decisione che lo motiva.</div>
+<div class="meta">motivo: richiesta del proprietario di una cartella unica, dell'assorbimento di J: senza ridondanza e di una lettura economica delle schermate. &middot; file: `caso/media/` (968 file, catalogo), `tools/catalogo.py`, `tools/unifica-media.py`, `tools/leggi-schermate.py`, `tools/aggiorna.py` (ingest nuovo, controllo 8), `tools/genera-reperti.py`, `tools/genera-grafici.py`, `README.md`, `caso/consegna/AGGIORNAMENTO-2026-08.md` (tre rimandi alla vecchia cartella dei reperti sostituiti con il PDF dei reperti). Tolti `ingest-manifest.py`, `ingest-immagini.py`, `stato-ingestione.py`. &middot; commit: nessuno.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-12-02 &middot; altro</div>
+<div class="tit">Brand privato nei documenti e stampa con chrome-headless-shell</div>
+<div class="why manca"><b>Ragione non dichiarata.</b> Il fatto è registrato, il perché no: si dichiara con un campo <code>Ratio:</code> nella voce del work-log, oppure citando la decisione che lo motiva.</div>
+<div class="meta">file: `tools/brand_privato.py` nuovo, con i fogli di stile del design system privato `privato-tecnico-sobrio` aggiunti in coda a quelli del progetto (i colori semantici di anomalie e avvisi restano); `tools/md-to-html.py`, `genera-aggiornamento.py` e `genera-reperti.py` che lo applicano; `tools/genera-pdf.py` che sceglie prima `chrome-headless-shell` di Playwright, per la regola `browser-senza-finestra.md`. Resta da correggere: in assenza di `chrome-headless-shell` lo script ripiega su Edge o Chrome senza dirlo, mentre la regola chiede che il ripiego si dichiari. Non risulta se i documenti in `caso/consegna/` siano stati rigenerati con il nuovo stile.</div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-12-04 &middot; altro</div>
+<div class="tit">Assorbimento del lotto agosto-novembre 2026</div>
+<div class="why"><b>Perché così:</b> le schermate coprono ogni tragitto fino alla consegna dello scooter al centro assistenza e sono la prova del periodo; il proprietario vuole liberare il telefono e il PC una volta che la copia nel progetto è verificata. Risposte del proprietario: gli originali restano soltanto su E: in `caso/media/`, non compressi; la suddivisione è giornaliera come nel resto del progetto; le evidenze vanno in un documento nuovo, AGGIORNAMENTO-2026-12, e i documenti già consegnati non si toccano. <span class="meta">fonte: ADR-010</span></div>
+</div>
+<div class="step">
+<span class="dot" style="background:#868E96"></span>
+<div class="data">2026-12-04 &middot; altro</div>
+<div class="tit">Riconciliazione alla ripresa</div>
+<div class="why"><b>Perché così:</b> un file di ripresa vecchio ha lo stesso aspetto di uno aggiornato, e la memoria va riallineata ai fatti di git prima di costruirci sopra. Template: nessuna. <span class="meta">fonte: dichiarata nel work-log</span></div>
+<div class="meta">motivo: `tools/verifica-ripresa.py` ha trovato 43 commit successivi all'ultima impronta registrata (2026-10-14 13:07) che nessuna voce di questo registro copriva. Ricostruzione da `git log` e `git show --stat`, limitata a ciò che i commit mostrano: dal 2026-10-16 al 2026-12-04 ci sono 42 commit di allineamento al template, cioè «Allineamento dal template al commit ...» e «Strumenti di progetto aggiornati», più un solo commit di lavoro del progetto, 7792962 del 2026-12-02, descritto nella voce qui sotto. Il caso non è avanzato in quell'intervallo: nessun commit tocca gli script di lettura o di trascrizione. Le decisioni prese fuori dai commit in quell'intervallo non si possono ricostruire da qui.</div>
+</div>
+<p class="nota">9 microstep, di cui 5 senza una ragione dichiarata. L'area di ciascuno si dichiara con un campo <code>Area:</code> nella voce del work-log; senza, il passo resta classificato come altro. Il colore non porta mai l'informazione da solo: accanto c'è sempre l'etichetta.</p>
+</div></body></html>

@@ -6,8 +6,8 @@
 
 ```
 Branch attivo:        main
-Commit di riferimento: nessuno, il repository è stato inizializzato il 2026-10-14 e il primo commit lo fa l'utente
-Data snapshot:        2026-10-14
+Commit di riferimento: 63b9dbe (riconciliato alla ripresa; le schede restano non ancorate)
+Data snapshot:        2026-12-04
 Albero autorevole:    unico
 Ambienti:             nessuno, progetto locale
 ```
@@ -16,16 +16,16 @@ Ambienti:             nessuno, progetto locale
 
 | Scheda | last-verified | Stato |
 |---|---|---|
-| STACK.md | nessun commit | scritta il 2026-10-14 leggendo il codice, da ancorare al primo commit |
-| design-and-security.md | nessun commit | scritta il 2026-10-14, da ancorare al primo commit |
-| deployment.md | nessun commit | scritta il 2026-10-14, da ancorare al primo commit |
-| dev-testing.md | nessun commit | scritta il 2026-10-14, da ancorare al primo commit |
-| current-work.md | nessun commit | scritta il 2026-10-14, da ancorare al primo commit |
-| roadmap.md | nessun commit | scritta il 2026-10-14, da ancorare al primo commit |
+| STACK.md | ca00df9 | superata: strumenti aggiunti dopo, fra cui brand_privato.py e i controlli del template; da riallineare con sync-context |
+| design-and-security.md | ca00df9 | identica al primo commit, nessun percorso coperto cambiato |
+| deployment.md | ca00df9 | superata: genera-pdf.py usa chrome-headless-shell dal 2026-12-02; da riallineare |
+| dev-testing.md | ca00df9 | identica al primo commit, nessun percorso coperto cambiato |
+| current-work.md | ca00df9 | aggiornata il 2026-12-04 al lotto agosto-novembre |
+| roadmap.md | ca00df9 | identica al primo commit, nessun percorso coperto cambiato |
 
 ## Punto di ripresa
 
 Struttura: pubblico in radice, materiale del caso in `caso/` (ADR-008).
 
 
-Dopo il primo commit dell'utente: `sync-context` per ancorare le schede a quel commit, poi lettura delle immagini nuove che il proprietario manda, da `caso/media/_arrivo/` con `python tools/aggiorna.py ingest`. Dopo: script di esportazione anonimizzata dei documenti e dei dati in una cartella pubblica (per esempio `docs/`), README di portfolio che mostri il lavoro fatto, e pagina con grafico interattivo su GitHub Pages servita da quella cartella (punti 22-24 di `_notes/RESUME_PROMPT.md`, ADR-007).
+Al 2026-12-04: lotto agosto-novembre 2026 assorbito e letto in bozza (213 sessioni, 56 campi dubbi), gate dei pacchetti in pari (ADR-009). Finestra 5 trascritta e analizzata, AGGIORNAMENTO-2026-12 generato e riscritto in linguaggio piano per il meccanico (ADR-010, ADR-011). Nuovi documenti da consegnare: `caso/consegna/STORIA-COMPLETA.{md,html,pdf}`, quadro completo di tutti i periodi in 17 sezioni e 23 pagine con richieste da 1 a 19 (ADR-012), e `caso/consegna/DATI-COMPLETI.xlsx`, generato da `tools/genera-excel.py`. Finestra 5 in `FINESTRE`, statistica, documenti e foglio agganciati ad `aggiorna.py`, schede STACK e deployment riallineate, ripiego di `genera-pdf.py` dichiarato. Prossimo passo: invio dei tre file al centro assistenza. Dopo: script di esportazione anonimizzata dei documenti e dei dati in una cartella pubblica (per esempio `docs/`), README di portfolio che mostri il lavoro fatto, e pagina con grafico interattivo su GitHub Pages servita da quella cartella (punti 22-24 di `_notes/RESUME_PROMPT.md`, ADR-007).

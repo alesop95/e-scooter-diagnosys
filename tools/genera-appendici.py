@@ -118,9 +118,9 @@ def cicli(path_25, path_26):
 def main():
     parts = [
         "## Appendice A - Serie completa della finestra 2 (16/08 - 11/09/2025)\n",
-        "Ricostruita dalle 158 immagini dell'app. La colonna Scarto e' la "
+        "Ricostruita dalle 158 immagini dell'app. La colonna Scarto è la "
         "differenza fra le due percentuali; valori negativi indicano la "
-        "" + privato.dato("pacco_168") + " piu' bassa.\n",
+        "" + privato.dato("pacco_168") + " più bassa.\n",
         serie(
             str(P.DATI / "finestra2-letture.csv"),
             "A_pct_" + privato.dato("pacco_168") + "", "B_pct_" + privato.dato("pacco_439") + "",
@@ -128,7 +128,7 @@ def main():
         ),
         "\n## Appendice B - Serie completa della finestra 3 (30/07 - 03/08/2026)\n",
         "Ricostruita dai 100 screenshot del 2026. Valori negativi dello scarto "
-        "indicano la " + privato.dato("pacco_439") + " piu' bassa.\n",
+        "indicano la " + privato.dato("pacco_439") + " più bassa.\n",
         serie(
             str(P.DATI / "finestra3-letture.csv"),
             "A_pct_" + privato.dato("pacco_439") + "", "B_pct_" + privato.dato("pacco_168") + "",
