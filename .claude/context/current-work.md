@@ -1,5 +1,5 @@
 ---
-generated-from-commit: ca00df9
+generated-from-commit: 5343142
 generated-from-branch: main
 generated-date: 2026-10-14
 covers-paths:
@@ -7,7 +7,7 @@ covers-paths:
   - tools/leggi-schermate.py
   - tools/aggiorna.py
   - caso/data/**
-last-verified-commit: ca00df9
+last-verified-commit: 5343142
 stato: in corso
 ---
 

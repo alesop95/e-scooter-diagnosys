@@ -6,7 +6,7 @@
 
 ```
 Branch attivo:        main
-Commit di riferimento: 63b9dbe (riconciliato alla ripresa; le schede restano non ancorate)
+Commit di riferimento: 3c8a13e (riconciliato alla ripresa; le schede restano non ancorate)
 Data snapshot:        2026-12-04
 Albero autorevole:    unico
 Ambienti:             nessuno, progetto locale
