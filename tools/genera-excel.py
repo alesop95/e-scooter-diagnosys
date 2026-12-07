@@ -260,6 +260,301 @@ def statistiche_finestra1(wb, u):
     return ws
 
 
+# ---------------------------------------------------------------------- periodi uniformi
+# Dal 2026-12-04, su richiesta del proprietario: il foglio dati e il foglio di statistiche del
+# periodo 1 si ripetono per ogni periodo e per lo storico intero, con le stesse colonne e gli
+# stessi conti, in punti percentuali (il foglio originale del periodo 1 usava frazioni).
+COLONNE_U = ["Periodo", "Data e ora", "Km totali", "Slot A %", "Slot B %", "Temp. A °C", "Temp. B °C", "Cicli A", "Cicli B",
+             "Differenza A-B", "Km percorsi", "Ore dalla lettura precedente", "Consumo tragitto A (punti)",
+             "Consumo tragitto B (punti)", "Delta consumo (B - A)", "#S1", "#S2", "#S3", "#S4", "Riserva %",
+             "Autonomia km", "Note"]
+LARGHEZZE_U = [16, 16, 9, 8, 8, 7, 7, 7, 7, 9, 9, 9, 10, 10, 10, 6, 6, 6, 6, 8, 9, 60]
+KM_MAX_TRAGITTO, ORE_MAX_TRAGITTO = 60, 12
+
+
+def foglio_uniforme(wb, nome, righe, titolo_a="Slot A %", titolo_b="Slot B %"):
+    """Una riga per lettura; differenza, chilometri, consumo e scenari sono formule riga per riga.
+
+    Il consumo di un tragitto e' la carica persa fra due letture consecutive dello stesso periodo
+    con il contachilometri avanzato di non piu' di KM_MAX_TRAGITTO km, a non piu' di
+    ORE_MAX_TRAGITTO ore di distanza, senza ricarica in mezzo e con il pacco leggibile ai due capi.
+    Nel periodo 1 il contachilometri non c'e' e i km sono quelli del tragitto scritti a mano.
+    """
+    ws = wb.create_sheet(nome)
+    cols = list(COLONNE_U)
+    cols[3], cols[4] = titolo_a, titolo_b
+    intestazione(ws, cols, LARGHEZZE_U)
+    for r in righe:
+        n, p = ws.max_row + 1, ws.max_row
+        km = ('=IF(AND(A{0}=A{1},ISNUMBER(C{0}),ISNUMBER(C{1})),C{0}-C{1},"")'.format(n, p)
+              if r["finestra"] != "1" else (r.get("tragitto_km") or 0))
+        cons = lambda c: ('=IF(AND(A{0}=A{1},ISNUMBER(K{0}),N(K{0})>0,N(K{0})<={2},N(L{0})<={3},N({4}{0})>0,N({4}{1})>0,'
+                          'N({4}{0})<=N({4}{1})),{4}{1}-{4}{0},"")').format(n, p, KM_MAX_TRAGITTO, ORE_MAX_TRAGITTO, c)
+        ws.append([NOMI_FINESTRE[r["finestra"]], r["quando"], r.get("km"), r["a"], r["b"], r["ta"], r["tb"], r["ca"], r["cb"],
+                   '=IF(AND(N(D{0})>0,N(E{0})>0),D{0}-E{0},"")'.format(n), km,
+                   '=IF(A{0}=A{1},ROUND((B{0}-B{1})*24,2),"")'.format(n, p),
+                   cons("D"), cons("E"),
+                   '=IF(AND(ISNUMBER(M{0}),ISNUMBER(N{0})),N{0}-M{0},"")'.format(n),
+                   '=AND(ISNUMBER(J{0}),ISNUMBER(O{0}),N(J{0})>0,N(O{0})>0)'.format(n),
+                   '=AND(ISNUMBER(J{0}),ISNUMBER(O{0}),N(J{0})>0,N(O{0})<0)'.format(n),
+                   '=AND(ISNUMBER(J{0}),ISNUMBER(O{0}),N(J{0})<0,N(O{0})>0)'.format(n),
+                   '=AND(ISNUMBER(J{0}),ISNUMBER(O{0}),N(J{0})<0,N(O{0})<0)'.format(n),
+                   r.get("spare"), r.get("autonomia"), r.get("note")])
+        ws.cell(row=n, column=2).number_format = "dd/mm/yyyy hh:mm"
+    u = ws.max_row
+    # grafici del periodo, come nel foglio originale: carica dei due slot e loro differenza nel tempo
+    for titolo, serie, ancora in (("Carica dei due slot nel tempo (per cento)", ((4, titolo_a), (5, titolo_b)), "X1"),
+                                  ("Differenza A - B nel tempo (punti)", ((10, "A - B"),), "X24")):
+        sc = ScatterChart()
+        sc.title = "%s - %s" % (nome, titolo)
+        sc.style = 13
+        for c, t in serie:
+            se = Series(Reference(ws, min_col=c, min_row=2, max_row=u), Reference(ws, min_col=2, min_row=2, max_row=u), title=t)
+            se.marker.symbol = "circle"
+            se.marker.size = 3
+            se.graphicalProperties.line.noFill = True
+            sc.series.append(se)
+        sc.x_axis.numFmt = NumFmt(formatCode="dd/mm/yy", sourceLinked=False)
+        if len(serie) == 1:
+            sc.legend = None
+        sc.width, sc.height = 22, 11
+        ws.add_chart(sc, ancora)
+    return ws, u
+
+
+def statistiche_uniformi(ws, foglio, u, periodo, us):
+    """Gli stessi conti per ogni periodo, scritti a partire dalla prima riga libera di ws.
+
+    periodo e' il nome del periodo oppure "*" per tutto lo storico: i conti filtrano la colonna
+    Periodo con quel criterio, e "*" in COUNTIFS e SUMIFS vale per qualunque testo.
+    """
+    R = lambda c: "'%s'!$%s$2:$%s$%d" % (foglio, c, c, u)
+    S = lambda c: "Soste!$%s$2:$%s$%d" % (c, c, max(us, 2))
+    A, cr = R("A"), '"%s"' % periodo
+    ci = lambda *coppie: ",".join([A, cr] + ["%s,%s" % (R(c), v) for c, v in coppie])
+    cs = lambda *coppie: ",".join([S("A"), cr] + ["%s,%s" % (S(c), v) for c, v in coppie])
+    voci = [
+        ("Letture", "=COUNTIFS(%s)" % ci()),
+        ("Letture con entrambi i pacchi leggibili", '=COUNTIFS(%s)' % ci(("J", '">=-100"'))),
+        ("", None),
+        ("Quante volte A-B è più grande di 3 punti (B sta abbastanza sotto)", '=COUNTIFS(%s)' % ci(("J", '">3"'))),
+        ("Quante volte A-B è più grande di 0 (B sta sotto)", '=COUNTIFS(%s)' % ci(("J", '">0"'))),
+        ("Quante volte A-B è minore di 0 (A sta sotto)", '=COUNTIFS(%s)' % ci(("J", '"<0"'))),
+        ("Quante volte A e B sono uguali", '=COUNTIFS(%s)' % ci(("J", "0"))),
+        ("Probabilità di vedere uno sbilanciamento così o più forte se nessuno dei due slot fosse più basso dell'altro (letture)",
+         "=IFERROR(MIN(1,2*_xlfn.BINOM.DIST(MIN(B{0},B{1}),B{0}+B{1},0.5,TRUE)),\"\")"),
+        ("#S1: B sotto e B ha consumato di più nel tragitto", '=COUNTIFS(%s)' % ci(("P", "TRUE"))),
+        ("#S2: B sotto e B ha consumato di meno", '=COUNTIFS(%s)' % ci(("Q", "TRUE"))),
+        ("#S3: A sotto e B ha consumato di più", '=COUNTIFS(%s)' % ci(("R", "TRUE"))),
+        ("#S4: A sotto e B ha consumato di meno", '=COUNTIFS(%s)' % ci(("S", "TRUE"))),
+        ("", None),
+        ("Tragitti con consumo misurato su almeno un pacco", '=COUNTIFS(%s)+COUNTIFS(%s)-COUNTIFS(%s)' % (
+            ci(("M", '">=0"')), ci(("N", '">=0"')), ci(("M", '">=0"'), ("N", '">=0"')))),
+        ("Km percorsi fra letture consecutive", '=ROUND(SUMIFS(%s,%s),1)' % (R("K"), ci(("K", '">0"')))),
+        ("Km medi fra due letture con chilometri", '=IFERROR(ROUND(AVERAGEIFS(%s,%s),1),"")' % (R("K"), ci(("K", '">0"')))),
+        ("Consumo medio per tragitto, A (punti)", '=IFERROR(ROUND(AVERAGEIFS(%s,%s),2),"")' % (R("M"), ci(("M", '">=0"')))),
+        ("Consumo medio per tragitto, B (punti)", '=IFERROR(ROUND(AVERAGEIFS(%s,%s),2),"")' % (R("N"), ci(("N", '">=0"')))),
+        ("Consumo massimo su un tragitto, A (punti)", '=IF(COUNTIFS(%s)=0,"",_xlfn.MAXIFS(%s,%s))' % (ci(("M", '">=0"')), R("M"), ci(("M", '">=0"')))),
+        ("Consumo massimo su un tragitto, B (punti)", '=IF(COUNTIFS(%s)=0,"",_xlfn.MAXIFS(%s,%s))' % (ci(("N", '">=0"')), R("N"), ci(("N", '">=0"')))),
+        ("Consumo per km, A (consumo totale diviso km totali; fra due letture, quindi comprende la carica persa nella sosta in mezzo)", '=IFERROR(ROUND(SUMIFS(%s,%s)/SUMIFS(%s,%s),2),"")' % (R("M"), ci(("M", '">=0"')), R("K"), ci(("M", '">=0"')))),
+        ("Consumo per km, B (come sopra)", '=IFERROR(ROUND(SUMIFS(%s,%s)/SUMIFS(%s,%s),2),"")' % (R("N"), ci(("N", '">=0"')), R("K"), ci(("N", '">=0"')))),
+        ("Autonomia mostrata con entrambi gli slot al 100 per cento, media km", '=IFERROR(ROUND(AVERAGEIFS(%s,%s),1),"")' % (R("U"), ci(("D", "100"), ("E", "100"), ("U", '">0"')))),
+        ("", None),
+        ("Differenza A-B, media (punti)", '=IFERROR(ROUND(AVERAGEIFS(%s,%s),2),"")' % (R("J"), ci(("J", '">=-100"')))),
+        ("Differenza A-B, massima (A molto sopra B)", '=IF(B{2}=0,"",_xlfn.MAXIFS(%s,%s))' % (R("J"), ci(("J", '">=-100"')))),
+        ("Differenza A-B, minima (B sopra A)", '=IF(B{2}=0,"",_xlfn.MINIFS(%s,%s))' % (R("J"), ci(("J", '">=-100"')))),
+        ("", None),
+        ("Scariche a vuoto (nessun km fra due letture, differenza A-B diversa da 0)", '=COUNTIFS(%s)' % ci(("K", "0"), ("J", '"<>0"'), ("J", '">=-100"'))),
+        ("   di cui A si è scaricata più di B", '=COUNTIFS(%s)' % ci(("K", "0"), ("J", '"<0"'))),
+        ("   di cui B si è scaricata più di A", '=COUNTIFS(%s)' % ci(("K", "0"), ("J", '">0"'))),
+        ("", None),
+        ("Letture con lo slot A sparito (0 per cento e 0 gradi, B carico)", '=COUNTIFS(%s)' % ci(("D", "0"), ("F", "0"), ("E", '">0"'))),
+        ("Letture con lo slot B sparito (0 per cento e 0 gradi, A carico)", '=COUNTIFS(%s)' % ci(("E", "0"), ("G", "0"), ("D", '">0"'))),
+        ("", None),
+        ("Soste di almeno %d ore con entrambi i pacchi misurabili" % SOSTA_MIN_ORE, '=COUNTIFS(%s)' % cs(("L", '">=0"'))),
+        ("   ore di sosta in tutto", '=ROUND(SUMIFS(%s,%s),1)' % (S("I"), cs(("L", '">=0"')))),
+        ("   punti persi dallo slot A in tutto", '=SUMIFS(%s,%s)' % (S("J"), cs(("L", '">=0"')))),
+        ("   punti persi dallo slot B in tutto", '=SUMIFS(%s,%s)' % (S("K"), cs(("L", '">=0"')))),
+        ("   punti persi al giorno, media dei due slot", '=IFERROR(ROUND((B{3}+B{4})/2/B{5}*24,2),"")'),
+        ("   soste con perdita di %d punti o più" % SOGLIA_PERDITA, '=COUNTIFS(%s)' % cs(("N", '"sì"'))),
+        ("   soste stabili (al massimo 1 punto)", '=COUNTIFS(%s)' % cs(("L", '"<=1"'))),
+    ]
+    inizio = ws.max_row + 1
+    ws.append(["Grandezza", "Valore (formula)"])
+    for c in ws[ws.max_row]:
+        c.font = Font(name="Lato", bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor=NAVY)
+    riga_di = {}
+    for t, fo in voci:
+        riga_di[t] = ws.max_row + 1
+        ws.append([t, fo])
+    # i rimandi interni: B{0}/B{1} sono i conteggi sopra e sotto zero, B{2} le letture leggibili,
+    # B{3}..B{5} i punti persi e le ore di sosta
+    rif = [riga_di["Quante volte A-B è più grande di 0 (B sta sotto)"], riga_di["Quante volte A-B è minore di 0 (A sta sotto)"],
+           riga_di["Letture con entrambi i pacchi leggibili"], riga_di["   punti persi dallo slot A in tutto"],
+           riga_di["   punti persi dallo slot B in tutto"], riga_di["   ore di sosta in tutto"]]
+    for r in ws.iter_rows(min_row=inizio + 1, max_row=ws.max_row, min_col=2, max_col=2):
+        if isinstance(r[0].value, str) and "{" in r[0].value:
+            r[0].value = r[0].value.replace("{0}", str(rif[0])).replace("{1}", str(rif[1])).replace("{2}", str(rif[2])) \
+                .replace("{3}", str(rif[3])).replace("{4}", str(rif[4])).replace("{5}", str(rif[5]))
+    ws.column_dimensions["A"].width = 95
+    ws.column_dimensions["B"].width = 18
+    return inizio
+
+
+def foglio_statistiche(wb, nome, foglio, u, periodo, us, descrizione):
+    ws = wb.create_sheet(nome)
+    ws.append([descrizione])
+    ws["A1"].font = Font(name="Roboto Slab", bold=True, size=12, color=NAVY)
+    ws.append(["Valori in punti percentuali. A e B sono gli slot dell'app; quale pacco stava in quale slot è scritto nel foglio Leggimi."])
+    ws.append([])
+    statistiche_uniformi(ws, foglio, u, periodo, us)
+    return ws
+
+
+def giorni_e_prove(wb, letture, us):
+    """Il foglio Giorni e il foglio Prove statistiche.
+
+    Le prove usano soltanto formule native di Excel (BINOM.DIST, HYPGEOM.DIST, RANK.AVG, CORREL,
+    T.DIST.2T), cosi' chi apre il file vede da dove viene ogni probabilita' e la ricalcola. Ogni prova
+    dice in chiaro che cosa presume: dove le letture non sono indipendenti fra loro si conta per
+    giorno invece che per lettura.
+    """
+    wl = wb["Letture"]
+    cl = {c.value: get_column_letter(c.column) for c in wl[1]}
+    ul = wl.max_row
+    LR = lambda nome: "Letture!$%s$2:$%s$%d" % (cl[nome], cl[nome], ul)
+    # ---------------------------------------------------------------- Giorni
+    wg = wb.create_sheet("Giorni")
+    intestazione(wg, ["Periodo", "Giorno", "Letture con entrambi gli slot", "Differenza A-B media del giorno (formula)", "Slot più basso"],
+                 [18, 12, 12, 14, 12])
+    visti = []
+    for r in letture:
+        if r["a"] and r["b"] and r["a"] > 0 and r["b"] > 0 and (r["finestra"], r["quando"].date()) not in visti:
+            visti.append((r["finestra"], r["quando"].date()))
+    for k, g in visti:
+        n = wg.max_row + 1
+        crit = '%s,A%d,%s,">="&B%d,%s,"<"&(B%d+1)' % (LR("Finestra"), n, LR("Data e ora"), n, LR("Data e ora"), n)
+        wg.append([NOMI_FINESTRE[k], datetime(g.year, g.month, g.day),
+                   '=COUNTIFS(%s,%s,">=-100")' % (crit, LR("Differenza A-B (formula)")),
+                   '=IFERROR(ROUND(AVERAGEIFS(%s,%s),2),"")' % (LR("Differenza A-B (formula)"), crit),
+                   '=IF(D{0}="","",IF(D{0}<0,"A",IF(D{0}>0,"B","pari")))'.format(n)])
+        wg.cell(row=n, column=2).number_format = "dd/mm/yyyy"
+    ug = wg.max_row
+    G = lambda c: "Giorni!$%s$2:$%s$%d" % (c, c, ug)
+    S = lambda c: "Soste!$%s$2:$%s$%d" % (c, c, us)
+
+    # ---------------------------------------------------------------- Prove statistiche
+    wp = wb.create_sheet("Prove statistiche", 2)
+    wp.append(["Prove statistiche: quanto è probabile che quello che si vede sia un caso"])
+    wp["A1"].font = Font(name="Roboto Slab", bold=True, size=14, color=NAVY)
+    wp.append(["Ogni prova dà una probabilità: quanto sarebbe probabile vedere un risultato come questo, o più netto, se la spiegazione innocua fosse vera."])
+    wp.append(["Sotto 0,05 (una volta su venti) si dice di solito che il caso non basta a spiegarlo; sotto 0,001 il caso è praticamente escluso."])
+    wp.append(["Una probabilità alta non dimostra che la spiegazione innocua sia vera: dice solo che questi dati non bastano a escluderla."])
+    wp.append(["Tutte le formule leggono i fogli Soste, Letture e Giorni, e si possono controllare cella per cella."])
+    wp.append([])
+    p1, p2 = NOMI_FINESTRE["1"], NOMI_FINESTRE["2"]
+    nuovi = [NOMI_FINESTRE[k] for k in ("3", "4", "5")]
+    som = lambda col, nomi, extra="": "+".join('SUMIFS(%s,%s,"%s",%s,">=0"%s)' % (S(col), S("A"), x, S("L"), extra) for x in nomi)
+    cnt = lambda nomi, crit: "+".join('COUNTIFS(%s,"%s",%s,">=0"%s)' % (S("A"), x, S("L"), crit) for x in nomi)
+    c168 = privato.dato("pacco_168")[-3:]
+    blocchi = []
+
+    def blocco(titolo, domanda, righe, lettura):
+        wp.append([titolo])
+        wp[wp.max_row][0].font = Font(name="Roboto Slab", bold=True, size=12, color=NAVY)
+        wp.append([domanda])
+        wp[wp.max_row][0].alignment = Alignment(wrap_text=True)
+        # la riga di partenza si legge dopo aver scritto titolo e domanda: una riga vuota appesa con
+        # append([]) non fa crescere max_row, e un conto fatto prima sbaglierebbe tutti i rimandi
+        base = wp._current_row + 1
+        for valori in righe:
+            wp.append([v.format(*range(base, base + len(righe))) if isinstance(v, str) and v.startswith("=") else v
+                       for v in valori])
+        wp.append(["Come si legge", lettura])
+        wp[wp.max_row][1].alignment = Alignment(wrap_text=True)
+        wp.append([])
+        blocchi.append(base)
+        return base
+
+    # 1 - lo stesso pacco da fermo, 2025 contro 2026
+    blocco("1. Lo stesso pacco, fermo, nel 2025 e nel 2026",
+           "Il pacco ...%s è sempre stato a bordo. Se perdesse carica da fermo allo stesso ritmo nel 2025 e nel 2026, i punti persi si dividerebbero fra i due anni in proporzione alle ore di sosta." % c168,
+           [("Punti persi da fermo nel 2025 (periodo 2)", "=%s" % som("R", [p2])),
+            ("Ore di sosta nel 2025", "=ROUND(%s,1)" % som("I", [p2])),
+            ("Punti persi da fermo nel 2026 (periodi 3, 4 e 5)", "=%s" % som("R", nuovi)),
+            ("Ore di sosta nel 2026", "=ROUND(%s,1)" % som("I", nuovi)),
+            ("Punti al giorno nel 2025", "=IFERROR(ROUND(B{0}/B{1}*24,2),\"\")"),
+            ("Punti al giorno nel 2026", "=IFERROR(ROUND(B{2}/B{3}*24,2),\"\")"),
+            ("Probabilità che la differenza sia un caso (stesso ritmo nei due anni)",
+             "=_xlfn.BINOM.DIST(B{0},B{0}+B{2},B{1}/(B{1}+B{3}),TRUE)")],
+           "Se la probabilità è piccolissima, lo stesso pacco nelle stesse condizioni di sosta ha cominciato a perdere carica da fermo molto più in fretta. Il conto presume che le perdite siano eventi indipendenti a ritmo costante in ciascun anno.")
+
+    # 2 - i due pacchi perdono insieme
+    blocco("2. I due pacchi perdono carica insieme",
+           "Se ogni pacco perdesse carica per conto suo, una forte perdita su un pacco non renderebbe più probabile una forte perdita sull'altro nella stessa sosta.",
+           [("Soste in cui entrambi i pacchi perdono 5 punti o più", '=%s' % cnt(NOMI_FINESTRE.values(), ',%s,">=5",%s,">=5"' % (S("J"), S("K")))),
+            ("Soste in cui solo lo slot A perde 5 punti o più", '=%s' % cnt(NOMI_FINESTRE.values(), ',%s,">=5",%s,"<5"' % (S("J"), S("K")))),
+            ("Soste in cui solo lo slot B perde 5 punti o più", '=%s' % cnt(NOMI_FINESTRE.values(), ',%s,"<5",%s,">=5"' % (S("J"), S("K")))),
+            ("Soste in cui nessuno dei due perde 5 punti", '=%s' % cnt(NOMI_FINESTRE.values(), ',%s,"<5",%s,"<5"' % (S("J"), S("K")))),
+            ("Probabilità che la coincidenza sia un caso (pacchi indipendenti)",
+             "=1-_xlfn.HYPGEOM.DIST(B{0}-1,B{0}+B{1},B{0}+B{2},SUM(B{0}:B{3}),TRUE)"),
+            ("Legame fra punti persi dallo slot A e dallo slot B nella stessa sosta (1 = sempre insieme, 0 = nessun legame)",
+             '=ROUND(CORREL(%s,%s),2)' % (S("J"), S("K")))],
+           "Se la probabilità è piccolissima, le forti perdite dei due pacchi non sono indipendenti: arrivano insieme, anche quando uno dei due pacchi è del centro assistenza. È quello che ci si aspetta se a consumare è qualcosa che i due pacchi hanno in comune, cioè il veicolo.")
+
+    # 3 - durata e perdita
+    blocco("3. La perdita non cresce con la durata della sosta",
+           "Una batteria che si scarica da sola perde di più nelle soste più lunghe. Si confronta l'ordine delle soste per durata con l'ordine per carica persa (il più perso dei due pacchi).",
+           [("Soste misurabili", '=COUNT(%s)' % S("O")),
+            ("Legame fra durata e perdita, per ordine (1 = più lunga sempre più persa, 0 = nessun legame)", '=ROUND(CORREL(%s,%s),2)' % (S("P"), S("Q"))),
+            ("Probabilità di un legame così o più forte se la perdita non dipendesse dalla durata",
+             "=IFERROR(_xlfn.T.DIST.2T(ABS(B{1})*SQRT((B{0}-2)/(1-B{1}^2)),B{0}-2),\"\")"),
+            ("Legame sui valori invece che sull'ordine (sensibile alle soste più lunghe)", '=ROUND(CORREL(%s,%s),2)' % (S("O"), S("L")))],
+           "Se il legame per ordine è debole e la probabilità non è piccola, la carica persa da fermo non dipende da quanto dura la sosta: si perde a scatti, non goccia a goccia. Il legame sui valori è più alto solo perché una sosta di cinque giorni ha perso 19 punti; per questo conta quello per ordine.")
+
+    # 4 - lo slot piu' basso, giorno per giorno
+    righe = [("Periodo", "Giorni con lo slot A più basso", "Giorni con lo slot B più basso",
+              "Probabilità che sia un caso (nessuno slot sistematicamente più basso)")]
+    for k in ("1", "2", "3", "4", "5"):
+        x = NOMI_FINESTRE[k]
+        ca = 'COUNTIFS(%s,"%s",%s,"A")' % (G("A"), x, G("E"))
+        cb = 'COUNTIFS(%s,"%s",%s,"B")' % (G("A"), x, G("E"))
+        righe.append((x, "=" + ca, "=" + cb, "=IFERROR(MIN(1,2*_xlfn.BINOM.DIST(MIN(%s,%s),%s+%s,0.5,TRUE)),\"\")" % (ca, cb, ca, cb)))
+    blocco("4. Quale slot è più scarico, giorno per giorno",
+           "Le letture dello stesso giorno non sono indipendenti, quindi si conta per giorno: in quanti giorni la media dello slot A è sotto quella dello slot B, e viceversa. Se nessuno slot fosse sistematicamente più basso, i giorni si dividerebbero a metà.",
+           righe,
+           "Periodi 1-2: A = ...168, B = ...439. Periodo 3: A = ...439, B = ...168. Periodi 4-5: A = ...135, B = ...168. Nel 2026 lo slot più basso è sempre lo slot A, con due pacchi diversi: sembra quindi legato allo slot A o al suo ramo, e non soltanto al pacco ...439.")
+
+    # 5 - pacchi spariti per slot
+    p45 = [NOMI_FINESTRE["4"], NOMI_FINESTRE["5"]]
+    spariti = lambda zero, temp, altro: "+".join('COUNTIFS(%s,"%s",%s,0,%s,0,%s,">0")' % (LR("Finestra"), x, LR(zero), LR(temp), LR(altro)) for x in p45)
+    blocco("5. Quale pacco sparisce, da agosto a novembre 2026",
+           "Se a sparire fosse un pacco difettoso, le letture con un pacco sparito riguarderebbero soprattutto quello.",
+           [("Letture con lo slot A (...135, del centro) sparito", "=" + spariti("Slot A carica %", "Slot A temp °C", "Slot B carica %")),
+            ("Letture con lo slot B (...168, mio) sparito", "=" + spariti("Slot B carica %", "Slot B temp °C", "Slot A carica %")),
+            ("Probabilità di una divisione così o più squilibrata se i due pacchi sparissero ugualmente",
+             "=MIN(1,2*_xlfn.BINOM.DIST(MIN(B{0},B{1}),B{0}+B{1},0.5,TRUE))")],
+           "Una probabilità alta vuol dire che i due pacchi spariscono più o meno allo stesso modo: il problema non sembra di un pacco solo. Non dimostra che sia del veicolo, ma è quello che ci si aspetta se lo è.")
+
+    # 6 - forti perdite 2025 contro 2026
+    blocco("6. Soste con forti perdite, 2025 contro 2026",
+           "Conta le soste, non i punti: in quale anno una sosta finisce più spesso con 5 punti persi o più.",
+           [("Soste del 2025 con forte perdita", '=%s' % cnt([p2], ',%s,"sì"' % S("N"))),
+            ("Soste del 2025 in tutto", '=%s' % cnt([p2], "")),
+            ("Soste del 2026 con forte perdita", '=%s' % cnt(nuovi, ',%s,"sì"' % S("N"))),
+            ("Soste del 2026 in tutto", '=%s' % cnt(nuovi, "")),
+            ("Probabilità che il 2026 abbia tante o più forti perdite per caso",
+             "=1-_xlfn.HYPGEOM.DIST(B{2}-1,B{3},B{0}+B{2},B{1}+B{3},TRUE)")],
+           "Le soste misurate del 2025 sono solo cinque, quindi questa prova è debole: una probabilità alta qui non vuol dire che non sia cambiato niente, ma che contando le soste del 2025 non lo si può dire. La prova 1, che conta i punti persi dallo stesso pacco, è molto più forte.")
+
+    wp.column_dimensions["A"].width = 100
+    wp.column_dimensions["B"].width = 60
+    wp.column_dimensions["C"].width = 22
+    wp.column_dimensions["D"].width = 30
+    return wp
+
+
 def intestazione(ws, valori, larghezze):
     ws.append(valori)
     for i, w in enumerate(larghezze, 1):
@@ -284,8 +579,8 @@ def main():
     for s, e in PACCHI:
         cols += ["%s carica %%" % e, "%s temp °C" % e, "%s cicli" % e]
     cols += ["Riserva %", "Uso 30 giorni %", "Autonomia km", "Consumo %/km", "Ultimo tragitto km", "Ultimo tragitto durata",
-             "Scarto fra gli slot (formula)", "Pacco sparito (formula)", "Note"]
-    intestazione(wl, cols, [16, 17, 10, 9, 9, 9, 9] + [11, 9, 8] * 3 + [9, 9, 10, 9, 10, 10, 11, 10, 60])
+             "Scarto fra gli slot (formula)", "Pacco sparito (formula)", "Differenza A-B (formula)", "Note"]
+    intestazione(wl, cols, [16, 17, 10, 9, 9, 9, 9] + [11, 9, 8] * 3 + [9, 9, 10, 9, 10, 10, 11, 10, 10, 60])
     for r in letture:
         v = [NOMI_FINESTRE[r["finestra"]], r["quando"], r.get("km"), r["a"], r["b"], r["ta"], r["tb"]]
         for s, _ in PACCHI:
@@ -294,6 +589,7 @@ def main():
         n = wl.max_row + 1
         v += ['=IF(AND(ISNUMBER(D%d),ISNUMBER(E%d),D%d>0,E%d>0),ABS(D%d-E%d),"")' % ((n,) * 6),
               '=IF(OR(AND(D%d=0,F%d=0,E%d>0),AND(E%d=0,G%d=0,D%d>0)),1,0)' % ((n,) * 6),
+              '=IF(AND(N(D%d)>0,N(E%d)>0),D%d-E%d,"")' % ((n,) * 4),
               r.get("note")]
         wl.append(v)
         wl.cell(row=n, column=2).number_format = "dd/mm/yyyy hh:mm"
@@ -304,10 +600,15 @@ def main():
     wsos = wb.create_sheet("Soste")
     intestazione(wsos, ["Finestra", "Inizio", "Fine", "Km", "Slot A inizio %", "Slot A fine %", "Slot B inizio %", "Slot B fine %",
                         "Ore (formula)", "Persi slot A", "Persi slot B", "Persi, il massimo", "Calo naturale atteso",
-                        "Perdita di %d punti o più" % SOGLIA_PERDITA],
-                 [16, 17, 17, 9, 9, 9, 9, 9, 9, 9, 9, 10, 11, 12])
-    for x, y in soste(letture):
+                        "Perdita di %d punti o più" % SOGLIA_PERDITA, "Ore, solo soste misurabili", "Rango delle ore",
+                        "Rango della perdita", "Persi dal pacco ...%s" % privato.dato("pacco_168")[-3:]],
+                 [16, 17, 17, 9, 9, 9, 9, 9, 9, 9, 9, 10, 11, 12, 10, 9, 9, 10])
+    coppie = soste(letture)
+    us_prev = len(coppie) + 1
+    for x, y in coppie:
         n = wsos.max_row + 1
+        # il pacco ...168 e' sempre a bordo: nello slot A nei periodi 1-2, nello slot B dal periodo 3
+        c168 = "J" if SLOT[x["finestra"]][0] == "pacco_168" else "K"
         wsos.append([NOMI_FINESTRE[x["finestra"]], x["quando"], y["quando"], x["km"], x["a"], y["a"], x["b"], y["b"],
                      "=ROUND((C%d-B%d)*24,1)" % (n, n),
                      # un pacco conta solo se e' carico a entrambi i capi e non e' stato ricaricato
@@ -316,7 +617,11 @@ def main():
                      # il massimo solo dove entrambi i pacchi sono misurabili, come nel report
                      '=IF(AND(ISNUMBER(J%d),ISNUMBER(K%d)),MAX(J%d,K%d),"")' % ((n,) * 4),
                      "=ROUND(%s*I%d/24,2)" % (CALO_NATURALE_GIORNO, n),
-                     '=IF(L%d="","",IF(L%d>=%d,"sì","no"))' % (n, n, SOGLIA_PERDITA)])
+                     '=IF(L%d="","",IF(L%d>=%d,"sì","no"))' % (n, n, SOGLIA_PERDITA),
+                     '=IF(ISNUMBER(L%d),I%d,"")' % (n, n),
+                     '=IF(ISNUMBER(O{0}),_xlfn.RANK.AVG(O{0},$O$2:$O${1},1),"")'.format(n, us_prev),
+                     '=IF(ISNUMBER(L{0}),_xlfn.RANK.AVG(L{0},$L$2:$L${1},1),"")'.format(n, us_prev),
+                     '=IF(ISNUMBER(L%d),%s%d,"")' % (n, c168, n)])
         wsos.cell(row=n, column=2).number_format = wsos.cell(row=n, column=3).number_format = "dd/mm/yyyy hh:mm"
     us = wsos.max_row
 
@@ -386,7 +691,26 @@ def main():
     # riproducono con le stesse formule dell'originale, adattate ai riferimenti di cella, e il
     # risultato si confronta con i valori dell'originale in caso/data/finestra1-statistiche.md.
     w1, u1 = finestra1(wb)
-    statistiche_finestra1(wb, u1)
+    ws1 = statistiche_finestra1(wb, u1)
+
+    # ------------------------------------------------------------------ Tutti i periodi e lo storico
+    fs, us_ = foglio_uniforme(wb, "Storico", letture)
+    ws1.append([])
+    ws1.append(["Gli stessi conti degli altri periodi, in punti, calcolati sul foglio Storico"])
+    ws1[ws1.max_row][0].font = Font(name="Roboto Slab", bold=True, size=12, color=NAVY)
+    statistiche_uniformi(ws1, "Storico", us_, NOMI_FINESTRE["1"], us)
+    serie = dict(PACCHI)
+    for k in ("2", "L", "3", "4", "5"):
+        righe = [r for r in letture if r["finestra"] == k]
+        nome = "Periodo nov25-mar26" if k == "L" else "Periodo %s" % k
+        ta, tb = (("Slot A %", "Slot B %") if k not in SLOT else
+                  ("Slot A %% %s" % serie[SLOT[k][0]].split(" ")[0], "Slot B %% %s" % serie[SLOT[k][1]].split(" ")[0]))
+        _, u = foglio_uniforme(wb, nome, righe, ta, tb)
+        foglio_statistiche(wb, "Statistiche " + nome[0].lower() + nome[1:], nome, u, NOMI_FINESTRE[k], us,
+                           "Statistiche del periodo %s, con gli stessi conti del periodo 1" % NOMI_FINESTRE[k])
+    foglio_statistiche(wb, "Statistiche storico", "Storico", us_, "*", us,
+                       "Statistiche di tutto lo storico, luglio 2025 - %s" % letture[-1]["quando"].strftime("%d/%m/%Y"))
+    giorni_e_prove(wb, letture, us)
 
     # grafici del foglio originale, estesi dove i dati lo permettono a tutti i periodi
     col_l = {nome: i + 1 for i, nome in enumerate(cols)}
@@ -451,6 +775,13 @@ def main():
         "   (consumo per tragitto di ciascun pacco, scenari #S1-#S4, percorso, tempo, velocità).",
         "Statistiche periodo 1: gli stessi conti del foglio Simple statistics originale, con accanto il valore dell'originale.",
         "Grafici: anche carica di ciascun pacco e scarto fra gli slot nel tempo, e i due grafici del periodo 1 del foglio originale.",
+        "",
+        "Periodo 2, 3, 4, 5 e nov25-mar26: per ogni periodo un foglio dati con le stesse colonne (differenza A-B, km, consumo di ogni",
+        "   tragitto, scenari #S1-#S4) e accanto due grafici; e un foglio Statistiche con gli stessi conti del periodo 1, in punti.",
+        "Storico e Statistiche storico: gli stessi fogli per tutte le letture insieme, da luglio 2025 alla consegna.",
+        "Giorni: la differenza media fra gli slot giorno per giorno, che serve alla prova 4.",
+        "Prove statistiche: sei prove con formule di Excel (BINOM.DIST, HYPGEOM.DIST, CORREL): per ciascuna la probabilità che",
+        "   quello che si vede sia un caso, e in chiaro come si legge e che cosa presume.",
         "",
         "Il file è generato dai dati del fascicolo e si rifà a ogni nuovo lotto di schermate: le modifiche fatte a mano qui",
         "si perdono alla rigenerazione successiva. Per prove proprie conviene farne una copia.",

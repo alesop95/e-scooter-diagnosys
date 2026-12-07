@@ -25,7 +25,8 @@ tools/aggiorna.py          orchestratore: ingest, rigenerazione, controlli
 tools/genera-grafici.py    frammenti grafici e tabellari della finestra 4 (legge i file finestra4 per nome)
 tools/statistica-finestra5.py  soste, perdite di lettura e grafici della finestra 5, in caso/data/ e caso/lavorazione/
 tools/genera-aggiornamento.py  compositore: Markdown, frammenti grafici e stile; --md, --frammenti, --compatto
-tools/genera-excel.py      caso/consegna/DATI-COMPLETI.xlsx con tutte le letture, formule e grafici nativi
+tools/genera-excel.py      caso/consegna/DATI-COMPLETI.xlsx: letture, soste, dati e statistiche per periodo e storico, prove statistiche
+tools/verifica-copertura.py  controllo di chiusura: voci e fogli obbligatori dei documenti derivati, da caso/lavorazione/copertura.json
 tools/privato.py           dati identificativi letti da _notes/dati-privati.json, mai scritti negli script
 caso/data/finestraN-*      rilevazioni trascritte, una finestra per periodo di osservazione
 ```
